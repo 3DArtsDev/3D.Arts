@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Services – 3D.Arts.Dev</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Poppins", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            color: #ECDFCC;
+            min-height: 100vh;
+        }
+
+        /* ===== ФОН СТОРІНКИ ===== */
+        .bg-image-wrap {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .bg-image-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: brightness(0.32);
+            transform: scale(1.02);
+        }
+
+        .page-overlay {
+            min-height: 100vh;
+            background: radial-gradient(circle at top, rgba(148, 163, 184, 0.1), transparent 60%);
+        }
+
+        /* ===== HEADER ===== */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(148, 163, 184, 0.4);
+        }
+
+        .container {
+            max-width: 1080px;
+            margin: 0 auto;
+            padding: 10px 18px;
+        }
+
+        .nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+        }
+
+        .logo {
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            font-size: 14px;
+            text-transform: uppercase;
+            color: #697565;
+            white-space: nowrap;
+        }
+
+        nav a {
+            color: #ECDFCC;
+            text-decoration: none;
+            font-size: 14px;
+            margin-left: 18px;
+            padding-bottom: 3px;
+            border-bottom: 2px solid transparent;
+            transition: color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+            opacity: 0.85;
+        }
+
+        nav a:first-child {
+            margin-left: 0;
+        }
+
+        nav a:hover {
+            border-bottom-color: #697565;
+            opacity: 1;
+        }
+
+        nav a.active {
+            border-bottom-color: #697565;
+            color: #ECDFCC;
+            opacity: 1;
+        }
+
+        /* ===== MAIN ===== */
+        main {
+            padding: 32px 18px 48px;
+        }
+
+        .services-wrap {
+            max-width: 1080px;
+            margin: 0 auto;
+        }
+
+        .services-header {
+            margin-bottom: 22px;
+        }
+
+        .services-header h1 {
+            margin: 0 0 8px;
+            font-size: 28px;
+        }
+
+        .services-header p {
+            margin: 0;
+            font-size: 14px;
+            max-width: 520px;
+            color: #E4D9C6;
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(47, 51, 39, 0.9);
+            border: 1px solid rgba(148, 163, 184, 0.65);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: #ECDFCC;
+            margin-bottom: 10px;
+        }
+
+        .pill-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 999px;
+            background: #40ff00;
+            box-shadow: 0 0 10px rgba(230, 248, 167, 0.8);
+        }
+
+        /* ===== ПРЕВʼЮ БЛОК НАВЕРХУ ===== */
+        .services-section {
+            position: relative;
+        }
+
+        .services-preview {
+            position: relative;
+            width: 100%;
+            border-radius: 26px;
+            overflow: hidden;
+            margin-bottom: 22px;
+
+            height: 0;
+            opacity: 0;
+            transition: height 0.4s ease, opacity 0.4s ease;
+        }
+
+        .services-section.preview-active .services-preview {
+            height: 320px; /* висота великої картинки */
+            opacity: 1;
+        }
+
+        .services-preview-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            border-radius: inherit;
+            overflow: hidden;
+            background: radial-gradient(circle at 20% 20%, rgba(255,255,255,0.09), rgba(0,0,0,0.95));
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255,255,255,0.18);
+            box-shadow:
+                inset 0 0 30px rgba(255,255,255,0.08),
+                0 20px 45px rgba(0,0,0,0.85);
+        }
+
+        .preview-image {
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            transition: opacity 0.4s ease, transform 0.4s ease;
+            opacity: 1;
+            transform: scale(1.02);
+        }
+
+        /* Плейсхолдери “картинок” – потім заміниш на background-image:url(...) */
+        .preview-3d          { background-image: linear-gradient(120deg, #0f172a, #22c55e, #0f172a); }
+        .preview-render      { background-image: linear-gradient(120deg, #020617, #f97316, #facc15); }
+        .preview-motion      { background-image: linear-gradient(130deg, #020617, #06b6d4, #a855f7); }
+        .preview-retouch     { background-image: linear-gradient(130deg, #020617, #e11d48, #f59e0b); }
+        .preview-mockup      { background-image: linear-gradient(130deg, #020617, #22c55e, #facc15); }
+        .preview-site        { background-image: linear-gradient(130deg, #020617, #38bdf8, #a855f7); }
+        .preview-contact     { background-image: linear-gradient(130deg, #020617, #4ade80, #22c55e); }
+
+        /* ===== СПИСОК СЕРВІСІВ ===== */
+
+        .services-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .service-card {
+            position: relative;
+            padding: 16px 18px 14px;
+            border-radius: 22px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(18px) saturate(180%);
+            -webkit-backdrop-filter: blur(18px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            box-shadow:
+                inset 0 0 18px rgba(255, 255, 255, 0.06),
+                0 14px 40px rgba(0, 0, 0, 0.85);
+
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+        }
+
+        .service-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            background: linear-gradient(
+                120deg,
+                rgba(255,255,255,0.06),
+                rgba(255,255,255,0.0),
+                rgba(148,163,184,0.18)
+            );
+            mix-blend-mode: screen;
+            opacity: 0.4;
+            pointer-events: none;
+        }
+
+        .service-card-inner {
+            position: relative;
+        }
+
+        .service-title-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .service-name {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .service-tag {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.16em;
+            color: #cbd5f5;
+            opacity: 0.9;
+        }
+
+        .service-desc {
+            font-size: 13px;
+            color: #ECDFCC;
+            margin-bottom: 4px;
+        }
+
+        .service-note {
+            font-size: 11px;
+            color: #cbd5e1;
+            opacity: 0.9;
+        }
+
+        .service-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(190, 242, 100, 0.7);
+            box-shadow:
+                inset 0 0 24px rgba(255,255,255,0.08),
+                0 18px 50px rgba(0,0,0,0.95);
+            background: rgba(16, 24, 16, 0.9);
+        }
+
+        /* Спеціальний стиль для кнопки "Write to me" */
+        .service-card.contact-card {
+            text-align: center;
+        }
+
+        .contact-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 22px;
+            border-radius: 999px;
+            margin-top: 4px;
+            border: 1px solid rgba(190, 242, 100, 0.7);
+            background: radial-gradient(circle at top left, #ecfdf5, #a3e635);
+            color: #111827;
+            font-weight: 600;
+            font-size: 14px;
+            text-decoration: none;
+            box-shadow: 0 0 18px rgba(190, 242, 100, 0.6);
+            transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+        }
+
+        .contact-btn:hover {
+            transform: translateY(-1px) scale(1.02);
+            box-shadow: 0 0 22px rgba(190, 242, 100, 0.9);
+            filter: brightness(1.03);
+        }
+
+        footer {
+            max-width: 1080px;
+            margin: 28px auto 0;
+            padding: 0 18px 18px;
+            font-size: 12px;
+            color: #9ca3af;
+        }
+
+        /* ===== АДАПТИВ ===== */
+        @media (max-width: 900px) {
+            .container {
+                padding: 8px 14px;
+            }
+
+            main {
+                padding: 24px 14px 36px;
+            }
+
+            .services-preview {
+                margin-bottom: 18px;
+            }
+
+            .services-section.preview-active .services-preview {
+                height: 260px;
+            }
+        }
+
+        @media (max-width: 640px) {
+            header {
+                position: static;
+            }
+
+            .container {
+                padding: 8px 12px;
+            }
+
+            .nav {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 6px;
+            }
+
+            nav a {
+                margin-left: 0;
+                margin-right: 12px;
+                font-size: 13px;
+            }
+
+            main {
+                padding: 20px 12px 28px;
+            }
+
+            .services-header h1 {
+                font-size: 22px;
+            }
+
+            .services-header p {
+                font-size: 13px;
+                max-width: 100%;
+            }
+
+            .services-section.preview-active .services-preview {
+                height: 220px;
+            }
+
+            .service-name {
+                font-size: 15px;
+            }
+
+            .service-desc {
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ФОН: ЗБЕРЕЖИ КАРТИНКУ ЯК perfume-services.jpg АБО ЗМІНИ ШЛЯХ НИЖЧЕ -->
+    <div class="bg-image-wrap">
+        <img src="perfume-services.jpg.jpg" alt="Perfume background">
+    </div>
+
+    <div class="page-overlay">
+        <!-- HEADER -->
+        <header>
+            <div class="container nav">
+                <div class="logo">3D.ARTS.DEV</div>
+                <nav>
+                    <a href="index.html">Home</a>
+                    <a href="portfolio.html">About me</a>
+                    <a href="skills.html">Skills</a>
+                    <a href="services.html" class="active">Services</a>
+                    <a href="projects.html">Projects</a>
+                    <a href="portfolio.html#contact">Contacts</a>
+                </nav>
+            </div>
+        </header>
+
+        <!-- MAIN -->
+        <main>
+            <section class="services-wrap">
+                <header class="services-header">
+                    <span class="pill">
+                        <span class="pill-dot"></span>
+                        Services
+                    </span>
+                    <h1>What I can do for your brand</h1>
+                    <p>
+                        High-end 3D visualisations, photorealistic renders and web experiences to present your product in the best way.
+                    </p>
+                </header>
+
+                <section class="services-section" id="services">
+                    <!-- ВЕЛИКЕ ПРЕВʼЮ -->
+                    <div class="services-preview">
+                        <div class="services-preview-inner">
+                            <div class="preview-image preview-3d" id="previewImage"></div>
+                        </div>
+                    </div>
+
+                    <!-- СПИСОК СЕРВІСІВ -->
+                    <div class="services-list">
+
+                        <!-- 1. 3D моделювання -->
+                        <article class="service-card"
+                                 data-preview-class="preview-3d">
+                            <div class="service-card-inner">
+                                <div class="service-title-row">
+                                    <div class="service-name">3D Modelling</div>
+                                    <div class="service-tag">3D</div>
+                                </div>
+                                <p class="service-desc">
+                                    Створення детальних 3D-моделей продуктів, аксесуарів, техніки чи предметів інтерʼєру.
+                                </p>
+                                <p class="service-note">
+                                    Вартість залежить від складності моделі та кількості варіацій.
+                                </p>
+                            </div>
+                        </article>
+
+                        <!-- 2. Фотореалістичний рендер -->
+                        <article class="service-card"
+                                 data-preview-class="preview-render">
+                            <div class="service-card-inner">
+                                <div class="service-title-row">
+                                    <div class="service-name">Photorealistic render</div>
+                                    <div class="service-tag">RENDER</div>
+                                </div>
+                                <p class="service-desc">
+                                    Фотореалістичні рендери з продуманим світлом, композицією та дизайном сцени 
+                                    під ваш бренд та маркетингові задачі.
+                                </p>
+                                <p class="service-note">
+                                    Підходить для рекламних креативів, банерів, соцмереж та презентацій.
+                                </p>
+                            </div>
+                        </article>
+
+                        <!-- 3. Motion design -->
+                        <article class="service-card"
+                                 data-preview-class="preview-motion">
+                            <div class="service-card-inner">
+                                <div class="service-title-row">
+                                    <div class="service-name">Motion design</div>
+                                    <div class="service-tag">MOTION</div>
+                                </div>
+                                <p class="service-desc">
+                                    Анімовані ролики, product-shots у русі, прості explainer-анімації 
+                                    для реклами та соцмереж.
+                                </p>
+                                <p class="service-note">
+                                    Короткі, динамічні відео, що показують продукт “в живу”.
+                                </p>
+                            </div>
+                        </article>
+
+                        <!-- 4. Ретуш фото -->
+                        <article class="service-card"
+                                 data-preview-class="preview-retouch">
+                            <div class="service-card-inner">
+                                <div class="service-title-row">
+                                    <div class="service-name">Photo retouch</div>
+                                    <div class="service-tag">RETOUCH</div>
+                                </div>
+                                <p class="service-desc">
+                                    Чистка, кольорокорекція, видалення зайвих деталей, акцент на продукті 
+                                    та його формах.
+                                </p>
+                                <p class="service-note">
+                                    Підготовка зображень до друку, маркетингових матеріалів та соцмереж.
+                                </p>
+                            </div>
+                        </article>
+
+                        <!-- 5. Макет сайту -->
+                        <article class="service-card"
+                                 data-preview-class="preview-mockup">
+                            <div class="service-card-inner">
+                                <div class="service-title-row">
+                                    <div class="service-name">Website layout design</div>
+                                    <div class="service-tag">UI</div>
+                                </div>
+                                <p class="service-desc">
+                                    Дизайн односторінкових сайтів та лендингів: структура блоків, типографіка, 
+                                    візуальний стиль під ваш бренд.
+                                </p>
+                                <p class="service-note">
+                                    Готовий макет у Figma / PSD, який можна передати в розробку.
+                                </p>
+                            </div>
+                        </article>
+
+                        <!-- 6. Створення сайту -->
+                        <article class="service-card"
+                                 data-preview-class="preview-site">
+                            <div class="service-card-inner">
+                                <div class="service-title-row">
+                                    <div class="service-name">Website development</div>
+                                    <div class="service-tag">WEB</div>
+                                </div>
+                                <p class="service-desc">
+                                    Верстка адаптивних сайтів на HTML/CSS/JS з плавними анімаціями, 
+                                    оптимізованих під мобільні пристрої.
+                                </p>
+                                <p class="service-note">
+                                    Чистий код без зайвих бібліотек, фокус на візуалі продукту.
+                                </p>
+                            </div>
+                        </article>
+
+                        <!-- 7. Написати мені -->
+                        <article class="service-card contact-card"
+                                 data-preview-class="preview-contact">
+                            <div class="service-card-inner">
+                                <div class="service-title-row" style="justify-content: center;">
+                                    <div class="service-name">Let’s work together</div>
+                                </div>
+                                <p class="service-desc">
+                                    Опишіть свій продукт, задачі та референси — я підготую пропозицію по формату і вартості.
+                                </p>
+
+                                <a href="mailto:3d.arts.dev@gmail.com" class="contact-btn">
+                                    Write to me
+                                </a>
+                            </div>
+                        </article>
+
+                    </div>
+                </section>
+            </section>
+
+            <footer>
+                Available for freelance & collaboration — write to me any time.
+            </footer>
+        </main>
+    </div>
+
+    <!-- ТРОХИ JS ДЛЯ ЗМІНИ ПРЕВʼЮ ПРИ HOVER -->
+    <script>
+        const servicesSection = document.querySelector('.services-section');
+        const previewImage = document.getElementById('previewImage');
+        const serviceCards = document.querySelectorAll('.service-card');
+
+        serviceCards.forEach(card => {
+            card.addEventListener('mouseenter', () => {
+                const previewClass = card.dataset.previewClass || 'preview-3d';
+
+                // прибираємо всі preview-* класи
+                previewImage.className = 'preview-image';
+                previewImage.classList.add(previewClass);
+
+                // активуємо блок превʼю (зсуває картки вниз)
+                servicesSection.classList.add('preview-active');
+            });
+        });
+    </script>
+</body>
+</html>
